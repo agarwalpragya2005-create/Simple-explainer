@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Explainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #e8f4fc 0%, #f5e6f8 45%, #fef3e8 100%);
+      color: #3d3a45;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    h1 {
+      margin: 0 0 1.75rem;
+      font-size: clamp(1.65rem, 4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: center;
+      color: #5c5470;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(8px);
+      border-radius: 18px;
+      padding: 1.75rem;
+      box-shadow: 0 8px 32px rgba(92, 84, 112, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #6b6380;
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      font-size: 1rem;
+      border: 2px solid #e0d8ec;
+      border-radius: 12px;
+      background: #fdfbff;
+      color: #3d3a45;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #c4a8e0;
+      box-shadow: 0 0 0 3px rgba(196, 168, 224, 0.25);
+    }
+
+    input[type="text"]::placeholder {
+      color: #a89bb8;
+    }
+
+    .actions {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    button[type="submit"] {
+      appearance: none;
+      border: none;
+      padding: 0.75rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #4a3f5c;
+      background: linear-gradient(180deg, #d4e8f7 0%, #c5ddf0 100%);
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(100, 140, 180, 0.35);
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+    }
+
+    button[type="submit"]:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(100, 140, 180, 0.45);
+    }
+
+    button[type="submit"]:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button[type="submit"]:disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    #result {
+      margin-top: 1.5rem;
+      min-height: 2.5rem;
+      padding: 1.25rem 1.35rem;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #faf6ff 0%, #f2f8ff 50%, #fff9f5 100%);
+      border: 1px solid #e8dff0;
+      font-family: "Fraunces", Georgia, "Times New Roman", serif;
+      font-size: 1.0625rem;
+      font-weight: 500;
+      font-optical-sizing: auto;
+      line-height: 1.7;
+      letter-spacing: 0.015em;
+      color: #3f3a4a;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    #result:empty {
+      display: none;
+    }
+
+    #result:not(:empty) {
+      display: block;
+    }
+
+    #result.error {
+      font-family: "Fraunces", Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      color: #8a3d58;
+      background: linear-gradient(145deg, #fff0f4 0%, #fdeef3 100%);
+      border-color: #f0c8d8;
+      text-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Simple Explainer</h1>
+    <div class="card">
+      <form id="eli5-form" action="#" method="dialog">
+        <label for="topic">What do you want explained?</label>
+        <input
+          id="topic"
+          name="topic"
+          type="text"
+          placeholder="e.g. quantum computing, inflation, how Wi-Fi works"
+          autocomplete="off"
+        />
+        <div class="actions">
+          <button type="submit" id="submit-btn">Explain in easy language</button>
+        </div>
+      </form>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    const GEMINI_URL =
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyCxJqnVN9X1hcb4NJJMTx_dwvmS71vS8mw";
+
+    const form = document.getElementById("eli5-form");
+    const topicInput = document.getElementById("topic");
+    const resultEl = document.getElementById("result");
+    const submitBtn = document.getElementById("submit-btn");
+
+    const defaultBtnLabel = "Explain in easy language";
+
+    function buildPrompt(topic) {
+      return (
+        "Explain the topic below in clear, simple language for an adult reader. The reader may be older; " +
+        "be warm and respectful, never condescending. Use short sentences, everyday words, and concrete " +
+        "examples when they help. Avoid jargon; if a technical term is needed, define it briefly in plain " +
+        "English. Do not address the reader as a child. Do not use cutesy greetings, pet names, or lines " +
+        "like \"hello little superstar.\" Do not start with chit-chat—begin directly with the explanation. " +
+        "Use bullet points only if they make the answer easier to follow.\n\n" +
+        "Topic:\n" +
+        topic.trim()
+      );
+    }
+
+    async function explainWithGemini() {
+      const topic = topicInput.value;
+      if (!topic || !topic.trim()) {
+        resultEl.textContent = "Please type a topic first.";
+        resultEl.classList.add("error");
+        return;
+      }
+
+      resultEl.classList.remove("error");
+      const originalLabel = submitBtn.textContent;
+      submitBtn.textContent = "Loading...";
+      submitBtn.disabled = true;
+
+      const prompt = buildPrompt(topic);
+
+      try {
+        const response = await fetch(GEMINI_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [{ text: prompt }],
+              },
+            ],
+          }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          const msg =
+            data.error?.message ||
+            `Request failed (${response.status} ${response.statusText})`;
+          throw new Error(msg);
+        }
+
+        const part =
+          data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (part == null) {
+          throw new Error("No explanation returned. Try a different topic.");
+        }
+        resultEl.textContent = part;
+      } catch (err) {
+        resultEl.classList.add("error");
+        resultEl.textContent =
+          err instanceof Error ? err.message : "Something went wrong. Please try again.";
+      } finally {
+        submitBtn.textContent = originalLabel;
+        submitBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      explainWithGemini();
+    });
+  </script>
+</body>
+</html>
